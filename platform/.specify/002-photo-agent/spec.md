@@ -64,6 +64,7 @@ Platform SKILL files (`SKILL_process_photos.md` etc.) work for any client withou
 - What happens when `CLIENT_NAME` is set but the referenced client `.env` does not exist? → Script exits with a clear error naming the missing file path.
 - What happens when `FIELDKIT_DATA_DIR` or `FIELDKIT_LOG_DIR` is not set in the client `.env`? → Script exits with a named error rather than silently writing to an incorrect location.
 - What happens when two concurrent runs target the same client? → File locking via `run.lock` is unchanged; the existing single-concurrency mechanism continues to apply per client.
+- What happens when the video output path already exists? → The video generator raises `VideoGenerationError` before starting FFmpeg and leaves the existing file untouched.
 - What happens if the old `data/photo-agent/` location still has state files after migration? → Platform scripts read only the new location (from `FIELDKIT_DATA_DIR`). Old files are inert — neither read nor deleted automatically.
 
 ---

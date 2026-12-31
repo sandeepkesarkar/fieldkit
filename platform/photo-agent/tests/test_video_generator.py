@@ -509,6 +509,17 @@ def test_generate_returns_output_path(tmp_path, gen, mock_ffmpeg_ok):
 # Error handling
 # ---------------------------------------------------------------------------
 
+@pytest.mark.parametrize("n", [1, 2])
+def test_generate_rejects_existing_output_before_running_ffmpeg(tmp_path, gen, mock_ffmpeg_ok, n):
+    """An old video must not pass the non-empty output check for a new run."""
+    output = tmp_path / "out.mp4"
+    output.write_bytes(b"old video")
+    with pytest.raises(VideoGenerationError, match="already exists"):
+        gen.generate(make_photos(tmp_path, n), VideoConfig(), output)
+    mock_ffmpeg_ok.assert_not_called()
+    assert output.read_bytes() == b"old video"
+
+
 def test_generate_raises_on_nonzero_exit(tmp_path, gen, mock_ffmpeg_ok):
     """generate() raises VideoGenerationError when FFmpeg exits non-zero."""
     mock_ffmpeg_ok.side_effect = lambda cmd, **kw: subprocess.CompletedProcess(

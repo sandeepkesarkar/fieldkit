@@ -148,6 +148,16 @@ def test_output_has_no_audio_stream(tmp_path, gen, three_images):
 # Error path
 # ---------------------------------------------------------------------------
 
+def test_reusing_output_path_preserves_first_video(tmp_path, gen, three_images):
+    """A second slideshow at the same path must fail and leave the original intact."""
+    output = tmp_path / "out.mp4"
+    gen.generate(three_images[:1], _TEST_CONFIG, output)
+    original = output.read_bytes()
+    with pytest.raises(VideoGenerationError, match="already exists"):
+        gen.generate(three_images, _TEST_CONFIG, output)
+    assert output.read_bytes() == original
+
+
 def test_nonexistent_input_raises_video_generation_error(tmp_path, gen):
     """Passing a non-existent photo path causes FFmpeg to fail and raises VideoGenerationError."""
     missing = [tmp_path / "ghost.jpg"]

@@ -54,14 +54,14 @@ class VideoConfig:
 
 
 class VideoGenerationError(Exception):
-    """Raised when FFmpeg exits with a non-zero return code."""
+    """Raised when a new video cannot be generated."""
     pass
 
 
 class VideoGenerator(Protocol):
     """Protocol for video generators — allows FFmpegVideoGenerator to be swapped out."""
     def generate(self, photos: list[Path], config: VideoConfig, output_path: Path) -> Path:
-        """Generate a video slideshow from photos and write it to output_path."""
+        """Generate a slideshow at output_path, raising VideoGenerationError if it already exists."""
         ...
 
 
@@ -69,9 +69,12 @@ class FFmpegVideoGenerator:
     """Builds and runs a single FFmpeg command to produce a crossfade slideshow."""
 
     def generate(self, photos: list[Path], config: VideoConfig, output_path: Path) -> Path:
-        """Run FFmpeg on photos and write the result to output_path."""
+        """Run FFmpeg on photos and write the result to a new file at output_path."""
         if not photos:
             raise VideoGenerationError("photos list must not be empty")
+        # FFmpeg can decline to overwrite and still exit 0, leaving the old video in place.
+        if output_path.exists():
+            raise VideoGenerationError("output file already exists")
 
         n = len(photos)
         # The watermark is handed to drawtext via textfile= rather than text=, so
